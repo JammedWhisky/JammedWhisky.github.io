@@ -34,7 +34,6 @@ const renderer = new THREE.WebGLRenderer({
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 canvas.hidden = false;
-document.querySelector('.scene-instructions').hidden = false;
 
 
 // ============================================================
@@ -148,46 +147,7 @@ objects.push({
 
 
 // ============================================================
-// OBJECT 3 — CYLINDER
-// ============================================================
-
-const cylinderMesh = new THREE.Mesh(
-  new THREE.CylinderGeometry(1, 1, 2.5, 32),
-  new THREE.MeshStandardMaterial({
-    color: 0x54827d,
-    metalness: 0.25,
-    roughness: 0.5,
-  })
-);
-
-scene.add(cylinderMesh);
-
-const cylinderBody = new CANNON.Body({
-  mass: 1,
-
-  shape: new CANNON.Cylinder(
-    1,
-    1,
-    2.5,
-    16
-  ),
-
-  position: new CANNON.Vec3(4, 1, 0),
-});
-
-world.addBody(cylinderBody);
-
-objects.push({
-  mesh: cylinderMesh,
-  body: cylinderBody,
-
-  title: 'MapTap Clone',
-  href: './MaptapClone/',
-});
-
-
-// ============================================================
-// OBJECT 4 MISC
+// OBJECT 3 — MISCELLANY
 // ============================================================
 
 const heartShape = new THREE.Shape();
@@ -405,8 +365,8 @@ function frameScene() {
   if (previousLayout === compact) return;
   previousLayout = compact;
   const positions = compact
-    ? [[1.45, -0.55], [-1.4, -0.25], [1.45, -3.35], [-1.4, -3.35], [0, -4.85]]
-    : [[3.7, 0.55], [0.65, 1.45], [5.05, -2.05], [0.7, -2.15], [3.3, -2.7]];
+    ? [[1.42, -0.95], [-1.4, -0.35], [0.55, -3.6], [-1.65, -3.1]]
+    : [[3.9, 0.65], [0.7, 1.65], [1.55, -2.25], [4.6, -2.45]];
   objects.forEach(({ body }, index) => {
     body.position.set(...positions[index], 0);
     body.velocity.setZero();
@@ -414,7 +374,6 @@ function frameScene() {
   });
   boxBody.quaternion.setFromEuler(0.28, -0.42, -0.15);
   sphereBody.quaternion.setFromEuler(0.09, 0, -0.26);
-  cylinderBody.quaternion.setFromEuler(0.4, 0.2, -0.31);
   heartBody.quaternion.setFromEuler(0.17, -0.14, Math.PI + 0.2);
   surveyPlateBody.quaternion.setFromEuler(0.28, 0.3, -0.1);
 }
@@ -640,7 +599,7 @@ function advanceTravel(now) {
   return false;
 }
 
-for (const link of document.querySelectorAll('.site-header nav a, .work-link')) {
+for (const link of document.querySelectorAll('.site-header nav a')) {
   if (!canFlyTo(link.href)) continue;
   const object = objects.find(candidate => new URL(candidate.href, location.href).href === link.href);
   if (!object) continue;

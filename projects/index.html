@@ -6,6 +6,7 @@
   <title>Projects · Ethan Duarte</title>
   <meta name="description" content="Selected work in scientific instrumentation, astrophysics, engineering, and numerical modeling.">
   <link rel="stylesheet" href="/portfolio/portfolio.css">
+  <link rel="stylesheet" href="/projects/showcase.css">
 </head>
 
 <body class="site">
@@ -22,16 +23,32 @@
       <h1>Projects</h1>
       <p class="deck">Research, instruments, simulations, and engineering builds.</p>
     </header>
-    <article class="paper">
-      <section class="project-feature">
-        <div>
-          <h2><a href="/projects/spider-230c/">SPIDER 230C</a></h2>
-          <p>Tracing a flat receiver baseline back through a 2.3 m teaching radio telescope. Case-study draft.</p>
+    <section class="project-showcase" aria-label="Featured projects">
+      <article class="project-row">
+        <a class="project-card" href="/projects/spider-230c/">
+          <p class="project-discipline">Radio astronomy</p>
+          <h2>Christopher Porada Radio Telescope</h2>
+          <p>Following a flat receiver baseline through a 2.3 m telescope’s signal chain.</p>
+          <span class="card-arrow" aria-hidden="true">→</span>
+        </a>
+        <div class="project-object" aria-hidden="true" data-object="dish">
+          <img src="/portfolio/dish-placeholder.webp" width="1120" height="540" alt="">
         </div>
-        <div class="figure-dark"><img src="/portfolio/dish-placeholder.webp" width="1120" height="540" alt="Illustration of a radio dish"></div>
-      </section>
-      <section>
-        <h2>More work</h2>
+      </article>
+      <article class="project-row">
+        <a class="project-card" href="/projects/mice-galaxies/">
+          <p class="project-discipline">Numerical modeling</p>
+          <h2>The Mice Galaxies</h2>
+          <p>Simulating a close encounter to see how two galaxies develop tidal tails.</p>
+          <span class="card-arrow" aria-hidden="true">→</span>
+        </a>
+        <div class="project-object" aria-hidden="true" data-object="galaxies">
+          <img src="/portfolio/galaxies-model.webp" width="760" height="480" alt="">
+        </div>
+      </article>
+    </section>
+    <details class="paper project-index">
+      <summary>More projects</summary>
         <div class="project-groups">
           <div>
             <h3>Research</h3>
@@ -62,7 +79,6 @@
             <h3>Computational / Software</h3>
             <ul>
               <li>Video Game</li>
-              <li><a href="https://github.com/Ethan-Duarte/PHYS332-FP">N-body simulation</a></li>
               <!-- MERIDIAN OPTIONAL STUDY — BEGIN -->
               <li><small>Supplementary synthetic-data study: <a href="/meridian/">Field 04 / instrument inventory</a>. Fictional, not a research result.</small></li>
               <!-- MERIDIAN OPTIONAL STUDY — END -->
@@ -76,9 +92,9 @@
             </ul>
           </div>
         </div>
-      </section>
-    </article>
+    </details>
   </main>
   <footer class="site-footer"><a href="/">← Back to the scene</a><a href="/about/">About Ethan</a></footer>
+  <script type="module" src="/projects/showcase-start.js"></script>
 </body>
 </html>

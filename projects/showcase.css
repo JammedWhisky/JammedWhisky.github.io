@@ -1,0 +1,49 @@
+.project-showcase {
+  width: min(100% - 3rem, 70rem);
+  margin: 0 auto clamp(2rem, 6vw, 5rem);
+}
+.project-row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(1.25rem, 5vw, 5rem);
+  min-height: 20rem;
+  padding-block: clamp(0.9rem, 2vw, 1.8rem);
+}
+.project-row:nth-child(even) { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); }
+.project-row:nth-child(even) .project-object { grid-row: 1; grid-column: 1; }
+.project-row:nth-child(even) .project-card { grid-row: 1; grid-column: 2; }
+
+.project-card {
+  display: block;
+  position: relative;
+  padding: clamp(1.15rem, 3.4vw, 2.25rem);
+  background: var(--paper);
+  color: var(--ink);
+  text-decoration: none;
+}
+.project-card h2 {
+  margin-block: 0.4rem 0.7rem;
+  max-width: 14ch;
+  font: 400 clamp(1.95rem, 3.45vw, 3.55rem)/1.02 var(--serif);
+  letter-spacing: -0.04em;
+}
+.project-card p:not(.project-discipline) { max-width: 29ch; padding-right: 0.85rem; color: #4f534b; }
+.project-card:hover h2 { text-decoration: underline; text-decoration-thickness: 0.055em; text-underline-offset: 0.12em; }
+.project-card:focus-visible { outline-color: var(--gold); }
+.project-discipline { color: #515a55; font: 0.75rem/1.4 var(--mono); }
+.card-arrow { position: absolute; right: 1.15rem; bottom: 1.05rem; color: #244d4b; font-size: 1.3rem; }
+.project-object { position: relative; aspect-ratio: 1.65; pointer-events: none; }
+.project-object img, .project-object canvas { width: 100%; height: 100%; object-fit: contain; }
+.project-object img { mix-blend-mode: screen; }
+.project-object canvas { position: absolute; inset: 0; display: block; }
+.project-object.has-model img { visibility: hidden; }
+.project-index summary { color: var(--ink); cursor: pointer; font: 1.35rem var(--serif); }
+.project-index .project-groups { margin-top: 1.2rem; }
+@media (max-width: 720px) {
+  .project-showcase { width: calc(100% - 2rem); }
+  .project-row, .project-row:nth-child(even) { grid-template-columns: 1fr; gap: 0.35rem; }
+  .project-row:nth-child(even) .project-card, .project-row:nth-child(even) .project-object { grid-row: auto; grid-column: auto; }
+  .project-object { width: min(100%, 28rem); margin-inline: auto; }
+  .project-row + .project-row { margin-top: 1rem; }
+}

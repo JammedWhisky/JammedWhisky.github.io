@@ -18,8 +18,8 @@ a:hover { text-decoration-thickness: 0.13em; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
 h1, h2, p, figure { margin: 0; }
 img { display: block; max-width: 100%; height: auto; }
-.skip-link { position: fixed; z-index: 6; top: 0.7rem; left: 1rem; padding: 0.6rem 1rem; background: var(--paper); color: var(--ink); transform: translateY(-180%); }
-.skip-link:focus { transform: none; }
+.skip-link { position: fixed; z-index: 6; top: 0.7rem; left: 1rem; padding: 0.6rem 1rem; background: var(--paper); color: var(--ink); transform: translateY(-180%); opacity: 0; pointer-events: none; }
+.skip-link:focus { transform: none; opacity: 1; pointer-events: auto; }
 .starfield {
   position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background: var(--space) url('/portfolio/starfield.webp') center / cover no-repeat;
@@ -29,8 +29,8 @@ img { display: block; max-width: 100%; height: auto; }
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
   gap: 0.4rem 1.5rem; width: min(100% - 3rem, 90rem); margin-inline: auto;
 }
-.site-header { padding-block: 1.05rem; border-bottom: 1px solid #929fb344; position: relative; z-index: 2; }
-.site-header nav { display: flex; flex-wrap: wrap; gap: 0.25rem clamp(0.75rem, 2vw, 1.75rem); }
+.site-header { width: calc(100% - clamp(2rem, 7vw, 10rem)); min-height: 4.75rem; padding-block: 0.9rem; border-bottom: 1px solid #929fb344; position: relative; z-index: 2; }
+.site-header nav { display: flex; flex-wrap: wrap; gap: 0.2rem clamp(1rem, 3vw, 2.75rem); }
 .site-header a { text-decoration: none; padding-block: 0.35rem; }
 .site-header a:hover, .site-header a[aria-current="page"] { color: var(--gold); }
 .wordmark { font: 1.15rem var(--serif); }
@@ -53,8 +53,6 @@ img { display: block; max-width: 100%; height: auto; }
 .figure-dark { background: #151e28; }
 .figure-dark img { width: 100%; }
 figcaption { color: #4f534b; font-size: 0.86rem; margin-top: 0.55rem; }
-.project-feature { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(1rem, 4vw, 2.5rem); padding-bottom: 1.5rem; border-bottom: 1px solid var(--rule); }
-.project-feature p { margin-top: 0.5rem; }
 .project-groups { columns: 2; column-gap: 2rem; }
 .project-groups > div { break-inside: avoid; padding-bottom: 0.65rem; }
 .project-groups h3 { margin: 0; font-size: 1rem; }
@@ -76,7 +74,7 @@ figcaption { color: #4f534b; font-size: 0.86rem; margin-top: 0.55rem; }
 
 @media (max-width: 720px) {
   .site-header, .site-footer, .page-heading, .paper { width: calc(100% - 2rem); }
-  .two-column, .project-feature { grid-template-columns: 1fr; }
+  .two-column { grid-template-columns: 1fr; }
   .project-groups { columns: 1; }
   .case-diagram { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .case-diagram li:nth-child(3) { border-left: 0; }
