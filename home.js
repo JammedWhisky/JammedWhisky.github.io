@@ -1,7 +1,5 @@
 // src/home.js
 
-import './home.css';
-
 import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 
@@ -10,10 +8,8 @@ import * as CANNON from 'cannon-es';
 // CANVAS
 // ============================================================
 
-const canvas = document.createElement('canvas');
-canvas.id = 'home-bg';
-canvas.setAttribute('aria-hidden', 'true');
-document.body.appendChild(canvas);
+const canvas = document.querySelector('#home-bg');
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 
 
 // ============================================================
@@ -21,7 +17,6 @@ document.body.appendChild(canvas);
 // ============================================================
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xf4f3ee);
 
 const camera = new THREE.PerspectiveCamera(
   40,
@@ -30,27 +25,30 @@ const camera = new THREE.PerspectiveCamera(
   100
 );
 
-camera.position.set(0, 0, 14);
-
 const renderer = new THREE.WebGLRenderer({
   canvas,
+  alpha: true,
   antialias: true,
 });
 
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
+canvas.hidden = false;
+document.querySelector('.scene-instructions').hidden = false;
 
 
 // ============================================================
 // LIGHTING
 // ============================================================
 
-const ambientLight = new THREE.AmbientLight(0xffffff, 2);
+const ambientLight = new THREE.AmbientLight(0xa7bae0, 0.85);
 
-const directionalLight = new THREE.DirectionalLight(0xffffff, 3);
+const directionalLight = new THREE.DirectionalLight(0xffe1b9, 2.45);
 directionalLight.position.set(-5, 8, 10);
 
-scene.add(ambientLight, directionalLight);
+const rimLight = new THREE.DirectionalLight(0x7aa9eb, 2.2);
+rimLight.position.set(6, 2, -7);
+scene.add(ambientLight, directionalLight, rimLight);
 
 
 // ============================================================
@@ -76,11 +74,17 @@ const objects = [];
 const boxMesh = new THREE.Mesh(
   new THREE.BoxGeometry(2, 2, 2),
   new THREE.MeshStandardMaterial({
-    color: 0xdf7f62,
+    color: 0xae825f,
+    metalness: 0.35,
     roughness: 0.6,
   })
 );
 
+const boxEdges = new THREE.LineSegments(
+  new THREE.EdgesGeometry(boxMesh.geometry),
+  new THREE.LineBasicMaterial({ color: 0xe0be96, transparent: true, opacity: 0.58 })
+);
+boxMesh.add(boxEdges);
 scene.add(boxMesh);
 
 const boxBody = new CANNON.Body({
@@ -111,11 +115,17 @@ objects.push({
 const sphereMesh = new THREE.Mesh(
   new THREE.SphereGeometry(1.25, 32, 32),
   new THREE.MeshStandardMaterial({
-    color: 0x7896c7,
+    color: 0x3b5876,
+    metalness: 0.18,
     roughness: 0.5,
   })
 );
 
+const sphereGrid = new THREE.LineSegments(
+  new THREE.WireframeGeometry(new THREE.SphereGeometry(1.257, 22, 14)),
+  new THREE.LineBasicMaterial({ color: 0x8fafd0, transparent: true, opacity: 0.27 })
+);
+sphereMesh.add(sphereGrid);
 scene.add(sphereMesh);
 
 const sphereBody = new CANNON.Body({
@@ -144,7 +154,8 @@ objects.push({
 const cylinderMesh = new THREE.Mesh(
   new THREE.CylinderGeometry(1, 1, 2.5, 32),
   new THREE.MeshStandardMaterial({
-    color: 0xd5b65d,
+    color: 0x54827d,
+    metalness: 0.25,
     roughness: 0.5,
   })
 );
@@ -205,14 +216,14 @@ heartGeometry.center();
 
 const heartMaterial =
   new THREE.MeshStandardMaterial({
-    color: 0xd5b65d,
+    color: 0x9f6960,
     roughness: 0.5,
   });
 
 const heartMesh =
   new THREE.Mesh(heartGeometry, heartMaterial);
 
-heartMesh.scale.setScalar(0.03);
+heartMesh.scale.setScalar(0.024);
 
 scene.add(heartMesh);
 
@@ -380,7 +391,35 @@ function rebuildWalls() {
   );
 }
 
-rebuildWalls();
+const compactLayout = matchMedia('(max-width: 820px), (max-aspect-ratio: 5/4)');
+let previousLayout;
+
+function frameScene() {
+  const compact = compactLayout.matches;
+  const verticalTangent = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const distance = compact ? Math.max(18, 3.2 / (verticalTangent * camera.aspect)) : 14;
+  camera.position.set(0, 0, distance);
+  camera.lookAt(0, 0, 0);
+  rebuildWalls();
+
+  if (previousLayout === compact) return;
+  previousLayout = compact;
+  const positions = compact
+    ? [[1.45, -0.55], [-1.4, -0.25], [1.45, -3.35], [-1.4, -3.35], [0, -4.85]]
+    : [[3.7, 0.55], [0.65, 1.45], [5.05, -2.05], [0.7, -2.15], [3.3, -2.7]];
+  objects.forEach(({ body }, index) => {
+    body.position.set(...positions[index], 0);
+    body.velocity.setZero();
+    body.angularVelocity.setZero();
+  });
+  boxBody.quaternion.setFromEuler(0.28, -0.42, -0.15);
+  sphereBody.quaternion.setFromEuler(0.09, 0, -0.26);
+  cylinderBody.quaternion.setFromEuler(0.4, 0.2, -0.31);
+  heartBody.quaternion.setFromEuler(0.17, -0.14, Math.PI + 0.2);
+  surveyPlateBody.quaternion.setFromEuler(0.28, 0.3, -0.1);
+}
+
+frameScene();
 
 
 // Pointer interaction
@@ -466,7 +505,7 @@ function distanceFromStart(event) {
 }
 
 canvas.addEventListener('pointerdown', event => {
-  if (!event.isPrimary || event.button !== 0 || activePointerId !== null) return;
+  if (travel || !event.isPrimary || event.button !== 0 || activePointerId !== null) return;
 
   selected = objectAt(event.clientX, event.clientY);
   if (!selected) return;
@@ -478,6 +517,7 @@ canvas.addEventListener('pointerdown', event => {
 });
 
 canvas.addEventListener('pointermove', event => {
+  if (travel) return;
   if (activePointerId === null) {
     if (event.pointerType !== 'touch') hoverPoint = event;
     return;
@@ -520,10 +560,10 @@ canvas.addEventListener('pointerup', event => {
   if (event.pointerId !== activePointerId) return;
 
   const destination = !mouseConstraint && distanceFromStart(event) <= dragThreshold
-    && objectAt(event.clientX, event.clientY) === selected ? selected.href : null;
+    && objectAt(event.clientX, event.clientY) === selected ? selected : null;
 
   endSelection(event);
-  if (destination) window.location.assign(destination);
+  if (destination) startTravel(destination);
 });
 
 canvas.addEventListener('pointercancel', endSelection);
@@ -552,7 +592,76 @@ window.addEventListener('resize', () => {
     window.innerHeight
   );
 
-  rebuildWalls();
+  if (!travel) frameScene();
+});
+
+
+// Camera travel
+
+const lookTarget = new THREE.Vector3();
+let travel = null;
+
+function canFlyTo(href) {
+  const path = new URL(href, location.href).pathname;
+  return path === '/about/' || path === '/projects/';
+}
+
+function startTravel(object) {
+  if (travel) return;
+  if (motionPreference.matches || !canFlyTo(object.href)) {
+    window.location.assign(object.href);
+    return;
+  }
+
+  clearHover();
+  document.body.classList.add('is-travelling');
+  travel = {
+    href: object.href,
+    started: performance.now(),
+    origin: camera.position.clone(),
+    target: object.mesh.position.clone(),
+  };
+}
+
+function advanceTravel(now) {
+  const progress = motionPreference.matches ? 1 : Math.min(1, (now - travel.started) / 630);
+  const eased = progress * progress * (3 - 2 * progress);
+  lookTarget.copy(travel.target).multiplyScalar(eased * 0.92);
+  camera.position.copy(travel.origin).lerp(travel.target, eased * 0.37);
+  camera.lookAt(lookTarget);
+  document.body.style.setProperty('--sky-offset-x', `${-lookTarget.x * 8}px`);
+  document.body.style.setProperty('--sky-offset-y', `${lookTarget.y * 8}px`);
+  canvas.style.opacity = String(1 - THREE.MathUtils.smoothstep(progress, 0.76, 1));
+
+  if (progress === 1) {
+    window.location.assign(travel.href);
+    return true;
+  }
+  return false;
+}
+
+for (const link of document.querySelectorAll('.site-header nav a, .work-link')) {
+  if (!canFlyTo(link.href)) continue;
+  const object = objects.find(candidate => new URL(candidate.href, location.href).href === link.href);
+  if (!object) continue;
+
+  link.addEventListener('click', event => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (motionPreference.matches) return;
+    event.preventDefault();
+    startTravel(object);
+  });
+}
+
+window.addEventListener('pageshow', event => {
+  if (!event.persisted || !travel) return;
+  travel = null;
+  document.body.classList.remove('is-travelling');
+  document.body.style.removeProperty('--sky-offset-x');
+  document.body.style.removeProperty('--sky-offset-y');
+  canvas.style.removeProperty('opacity');
+  frameScene();
+  requestAnimationFrame(animate);
 });
 
 
@@ -562,9 +671,9 @@ window.addEventListener('resize', () => {
 
 const clock = new THREE.Clock();
 
-function animate() {
-
-  requestAnimationFrame(animate);
+function animate(now) {
+  const arriving = travel && advanceTravel(now);
+  if (!arriving) requestAnimationFrame(animate);
 
   const delta = clock.getDelta();
 
@@ -590,9 +699,9 @@ function animate() {
     camera
   );
 
-  if (hoverPoint) {
+  if (hoverPoint && !travel) {
     showHover(objectAt(hoverPoint.clientX, hoverPoint.clientY), hoverPoint);
   }
 }
 
-animate();
+requestAnimationFrame(animate);

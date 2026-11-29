@@ -3,28 +3,37 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Ethan Duarte's portfolio in physics, astronomy, instrumentation, and scientific computing.">
   <title>Ethan Duarte</title>
+  <link rel="stylesheet" href="/portfolio/portfolio.css">
+  <link rel="stylesheet" href="/home.css">
 </head>
-
-<body>
-
-  <div class="homepage-ui">
-    <h1>Hello there</h1>
-    <p>This is the actual homepage now.</p>
-    <nav aria-label="Homepage destinations">
+<body class="site home">
+  <div class="starfield" aria-hidden="true"></div>
+  <canvas id="home-bg" aria-hidden="true" hidden></canvas>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="wordmark" href="/">Ethan Duarte</a>
+    <nav aria-label="Main navigation">
       <a href="/projects/">Projects</a>
-      <a href="/about/">About me</a>
+      <a href="/about/">About</a>
       <a href="/misc/">Miscellany</a>
-      <a href="/MaptapClone/">MapTap Clone</a>
+      <a href="/MaptapClone/">MapTap</a>
     </nav>
-  </div>
-
+  </header>
+  <main class="landing" id="main">
+    <div class="landing-intro">
+      <p class="kicker">Physics · UNC–Chapel Hill</p>
+      <h1>Ethan Duarte</h1>
+      <p class="deck">I build instruments and simulations to study astronomical systems.</p>
+      <a class="work-link" href="/projects/">Explore my projects</a>
+    </div>
+    <p class="scene-instructions" hidden>Select an object to open its page. Drag it to move it.</p>
+  </main>
   <div id="object-tooltip" aria-hidden="true" hidden>
     <strong id="object-tooltip-title"></strong>
     <span id="object-tooltip-note" hidden></span>
   </div>
-
-  <script type="module" src="./home.js"></script>
-
+  <script type="module" src="/home-start.js"></script>
 </body>
 </html>
