@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Field Station — Instrument Inventory</title>
+  <link rel="stylesheet" href="./station.css">
+</head>
+<body>
+  <header class="topbar"><a href="/" class="wordmark">← Site index</a><span class="site-id">FIELD STATION / INVENTORY COPY 04</span><button id="session" class="quiet" type="button">Begin local field notebook</button></header>
+  <main class="layout">
+    <nav class="rooms" aria-label="Field station locations">
+      <p class="eyebrow">BUILDING 04 · INTERNAL ACCESS</p>
+      <h1>Field station</h1>
+      <p class="intro">The receiver is disconnected. The reduction workstation remains available for inspection.</p>
+      <div class="room-list" role="group" aria-label="Select a room">
+        <button type="button" data-room="control" aria-current="true"><span>01</span> Control room</button>
+        <button type="button" data-room="plate"><span>02</span> Plate laboratory</button>
+        <button type="button" data-room="office"><span>03</span> Observer's office</button>
+        <button type="button" data-room="hall"><span>04</span> Service passage</button>
+      </div>
+      <p class="smallprint">Synthetic fictional research environment. This is not a real observatory dataset.</p>
+    </nav>
+    <section class="scene-wrap" aria-label="Explorable room" aria-live="polite">
+      <div id="scene" class="scene"></div>
+      <div id="room-description" class="room-description"></div>
+    </section>
+    <aside class="inspector" aria-label="Object inspector">
+      <p class="eyebrow">INSPECTION / <span id="location-tag">CONTROL ROOM</span></p>
+      <div id="inspector-content"><h2>Objects have histories.</h2><p>Select a location, then examine its equipment and records. Not every irregularity is evidence.</p></div>
+      <div class="notebook">
+        <div class="notebook-head"><h2>Field notebook</h2><button type="button" class="quiet" id="reset" hidden>Reset</button></div>
+        <p id="notebook-status">No local notebook active. The station can be explored without one.</p>
+        <ol id="entries"></ol>
+        <details><summary>Revision history</summary><ol id="audit"></ol></details>
+      </div>
+    </aside>
+  </main>
+  <footer>RECORDS / observational provenance is required before interpretation. <a href="/misc/">Return to studies</a></footer>
+  <script type="module" src="./station.mjs"></script>
+</body>
+</html>

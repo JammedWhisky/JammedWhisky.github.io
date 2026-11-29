@@ -261,6 +261,26 @@ objects.push({
 });
 
 // ============================================================
+// MERIDIAN SITE DISCOVERY — BEGIN (PROPOSED)
+// Ordinary movable object with an optional fictional inspection destination.
+// All existing homepage navigation and professional content remain unchanged.
+const surveyPlateMesh = new THREE.Mesh(
+  new THREE.BoxGeometry(0.92, 0.08, 0.7),
+  new THREE.MeshStandardMaterial({ color: 0x7c958c, metalness: 0.3, roughness: 0.7 })
+);
+scene.add(surveyPlateMesh);
+const surveyPlateBody = new CANNON.Body({
+  mass: 0.45,
+  shape: new CANNON.Box(new CANNON.Vec3(0.46, 0.04, 0.35)),
+  position: new CANNON.Vec3(2.8, -2.1, 0),
+});
+world.addBody(surveyPlateBody);
+objects.push({mesh: surveyPlateMesh, body: surveyPlateBody,
+ title: 'Calibration plate',
+ text: 'An unlabelled plate retained with the study objects. Surface marking: F04.',
+ href: '/meridian/'});
+// MERIDIAN SITE DISCOVERY — END
+
 // OBJECT PHYSICS SETTINGS
 // ============================================================
 
