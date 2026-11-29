@@ -13,6 +13,7 @@ export default defineConfig({
         projects: resolve(__dirname, 'projects/index.html'),
         spider: resolve(__dirname, 'projects/spider-230c/index.html'),
         mice: resolve(__dirname, 'projects/mice-galaxies/index.html'),
+        archive: resolve(__dirname, 'projects/archive/index.html'),
         misc: resolve(__dirname, 'misc/index.html')
       },
     },

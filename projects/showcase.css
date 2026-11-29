@@ -19,6 +19,7 @@
   position: relative;
   padding: clamp(1.15rem, 3.4vw, 2.25rem);
   background: var(--paper);
+  border-radius: 0.9rem;
   color: var(--ink);
   text-decoration: none;
 }
@@ -38,10 +39,19 @@
 .project-object img { mix-blend-mode: screen; }
 .project-object canvas { position: absolute; inset: 0; display: block; }
 .project-object.has-model img { visibility: hidden; }
-.project-index summary { color: var(--ink); cursor: pointer; font: 1.35rem var(--serif); }
-.project-index .project-groups { margin-top: 1.2rem; }
+.project-archive { width: min(100% - 3rem, 70rem); margin: 0 auto clamp(2rem, 5vw, 4rem); }
+.project-archive > h2 { margin-bottom: 1rem; font: 400 clamp(2rem, 4vw, 3.1rem)/1.1 var(--serif); }
+.archive-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 0.85rem; }
+.archive-card { padding: 1rem 2.7rem 1.1rem 1rem; }
+.archive-card h3 { margin: 0.35rem 0 0; font: 400 1.4rem/1.15 var(--serif); }
+.archive-card:hover h3 { text-decoration: underline; text-underline-offset: 0.13em; }
+.project-study { color: var(--muted); margin-top: 1rem; }
+.archive-entry { display: none; scroll-margin-top: 36rem; }
+.archive-entry:target { display: block; }
+.archive-entry h2 { margin: 0.45rem 0 0.8rem; }
+main:has(.archive-entry:target) .archive-list { display: none; }
 @media (max-width: 720px) {
-  .project-showcase { width: calc(100% - 2rem); }
+  .project-showcase, .project-archive { width: calc(100% - 2rem); }
   .project-row, .project-row:nth-child(even) { grid-template-columns: 1fr; gap: 0.35rem; }
   .project-row:nth-child(even) .project-card, .project-row:nth-child(even) .project-object { grid-row: auto; grid-column: auto; }
   .project-object { width: min(100%, 28rem); margin-inline: auto; }

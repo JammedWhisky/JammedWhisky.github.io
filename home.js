@@ -2,6 +2,7 @@
 
 import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
+import { consumeSceneReturn } from './portfolio/page-travel.js';
 
 
 // ============================================================
@@ -363,13 +364,20 @@ function frameScene() {
   rebuildWalls();
 
   if (previousLayout === compact) return;
+  const firstFrame = previousLayout === undefined;
   previousLayout = compact;
   const positions = compact
     ? [[1.42, -0.95], [-1.4, -0.35], [0.55, -3.6], [-1.65, -3.1]]
     : [[3.9, 0.65], [0.7, 1.65], [1.55, -2.25], [4.6, -2.45]];
   objects.forEach(({ body }, index) => {
     body.position.set(...positions[index], 0);
-    body.velocity.setZero();
+    if (firstFrame && !motionPreference.matches) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 0.08 + Math.random() * 0.1;
+      body.velocity.set(speed * Math.cos(angle), speed * Math.sin(angle), 0);
+    } else {
+      body.velocity.setZero();
+    }
     body.angularVelocity.setZero();
   });
   boxBody.quaternion.setFromEuler(0.28, -0.42, -0.15);
@@ -464,7 +472,7 @@ function distanceFromStart(event) {
 }
 
 canvas.addEventListener('pointerdown', event => {
-  if (travel || !event.isPrimary || event.button !== 0 || activePointerId !== null) return;
+  if (travel || entryFlight || !event.isPrimary || event.button !== 0 || activePointerId !== null) return;
 
   selected = objectAt(event.clientX, event.clientY);
   if (!selected) return;
@@ -476,7 +484,7 @@ canvas.addEventListener('pointerdown', event => {
 });
 
 canvas.addEventListener('pointermove', event => {
-  if (travel) return;
+  if (travel || entryFlight) return;
   if (activePointerId === null) {
     if (event.pointerType !== 'touch') hoverPoint = event;
     return;
@@ -559,6 +567,24 @@ window.addEventListener('resize', () => {
 
 const lookTarget = new THREE.Vector3();
 let travel = null;
+const returnPath = consumeSceneReturn();
+const returnObject = returnPath && objects.find(object =>
+  returnPath.startsWith(new URL(object.href, location.href).pathname)
+);
+let entryFlight = returnObject ? {
+  origin: camera.position.clone(),
+  target: new THREE.Vector3().copy(returnObject.body.position),
+  started: null,
+} : null;
+if (entryFlight) document.body.classList.add('is-returning');
+
+function positionFlight(origin, target, amount) {
+  lookTarget.copy(target).multiplyScalar(amount * 0.92);
+  camera.position.copy(origin).lerp(target, amount * 0.37);
+  camera.lookAt(lookTarget);
+  document.body.style.setProperty('--sky-offset-x', `${-lookTarget.x * 8}px`);
+  document.body.style.setProperty('--sky-offset-y', `${lookTarget.y * 8}px`);
+}
 
 function canFlyTo(href) {
   const path = new URL(href, location.href).pathname;
@@ -566,7 +592,7 @@ function canFlyTo(href) {
 }
 
 function startTravel(object) {
-  if (travel) return;
+  if (travel || entryFlight) return;
   if (motionPreference.matches || !canFlyTo(object.href)) {
     window.location.assign(object.href);
     return;
@@ -585,11 +611,7 @@ function startTravel(object) {
 function advanceTravel(now) {
   const progress = motionPreference.matches ? 1 : Math.min(1, (now - travel.started) / 630);
   const eased = progress * progress * (3 - 2 * progress);
-  lookTarget.copy(travel.target).multiplyScalar(eased * 0.92);
-  camera.position.copy(travel.origin).lerp(travel.target, eased * 0.37);
-  camera.lookAt(lookTarget);
-  document.body.style.setProperty('--sky-offset-x', `${-lookTarget.x * 8}px`);
-  document.body.style.setProperty('--sky-offset-y', `${lookTarget.y * 8}px`);
+  positionFlight(travel.origin, travel.target, eased);
   canvas.style.opacity = String(1 - THREE.MathUtils.smoothstep(progress, 0.76, 1));
 
   if (progress === 1) {
@@ -631,6 +653,19 @@ window.addEventListener('pageshow', event => {
 const clock = new THREE.Clock();
 
 function animate(now) {
+  if (entryFlight) {
+    entryFlight.started ??= now;
+    const progress = motionPreference.matches ? 1 : Math.min(1, Math.max(0, (now - entryFlight.started) / 680));
+    const remaining = (1 - progress) ** 3;
+    positionFlight(entryFlight.origin, entryFlight.target, remaining);
+    canvas.style.opacity = String(THREE.MathUtils.smoothstep(progress, 0, 0.38));
+    if (progress === 1) {
+      entryFlight = null;
+      document.body.classList.remove('is-returning');
+      canvas.style.removeProperty('opacity');
+      frameScene();
+    }
+  }
   const arriving = travel && advanceTravel(now);
   if (!arriving) requestAnimationFrame(animate);
 
@@ -658,7 +693,7 @@ function animate(now) {
     camera
   );
 
-  if (hoverPoint && !travel) {
+  if (hoverPoint && !travel && !entryFlight) {
     showHover(objectAt(hoverPoint.clientX, hoverPoint.clientY), hoverPoint);
   }
 }
