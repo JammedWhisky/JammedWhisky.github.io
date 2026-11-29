@@ -6,11 +6,12 @@ body {
   overflow: hidden;
 }
 
-canvas {
+#home-bg {
   position: fixed;
   top: 0;
   left: 0;
   z-index: 0;
+  touch-action: none;
 }
 
 .homepage-ui {
@@ -18,22 +19,34 @@ canvas {
   z-index: 1;
 }
 
-.object-info {
-  position: fixed;
-  left: 50%;
-  bottom: 40px;
-  transform: translateX(-50%);
-
-  width: 300px;
-  padding: 20px;
-
-  background: white;
-  border: 1px solid #aaa;
-  border-radius: 12px;
-
-  z-index: 10;
+.homepage-ui nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  padding-inline: 0.5rem;
 }
 
-.hidden {
+#object-tooltip {
+  position: fixed;
+  z-index: 2;
+  pointer-events: none;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(16rem, calc(100vw - 16px));
+  padding: 0.45rem 0.65rem;
+  border: 1px solid #566467;
+  border-radius: 0.4rem;
+  background: #243235;
+  color: #fff;
+  font: 0.875rem/1.35 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+#object-tooltip-note {
+  display: block;
+  margin-top: 0.25rem;
+}
+
+#object-tooltip-note[hidden] {
   display: none;
 }

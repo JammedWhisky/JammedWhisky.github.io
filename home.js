@@ -12,6 +12,7 @@ import * as CANNON from 'cannon-es';
 
 const canvas = document.createElement('canvas');
 canvas.id = 'home-bg';
+canvas.setAttribute('aria-hidden', 'true');
 document.body.appendChild(canvas);
 
 
@@ -52,29 +53,6 @@ directionalLight.position.set(-5, 8, 10);
 scene.add(ambientLight, directionalLight);
 
 
-// ============================================================
-// INFO BOX
-// ============================================================
-
-const infoBox = document.querySelector('#object-info');
-const infoTitle = document.querySelector('#object-info-title');
-const infoText = document.querySelector('#object-info-text');
-const infoLink = document.querySelector('#object-info-link');
-
-function showInfo(object) {
-
-  console.log('CLICKED:', object.title);
-
-  infoTitle.textContent = object.title;
-  infoText.textContent = object.text;
-  infoLink.href = object.href;
-
-  infoBox.classList.remove('hidden');
-}
-
-function hideInfo() {
-  infoBox.classList.add('hidden');
-}
 // ============================================================
 // PHYSICS WORLD
 // ============================================================
@@ -122,7 +100,6 @@ objects.push({
   body: boxBody,
 
   title: 'Projects',
-  text: 'Stuff I have made.',
   href: './projects/',
 });
 
@@ -155,8 +132,7 @@ objects.push({
   mesh: sphereMesh,
   body: sphereBody,
 
-  title: 'About Me',
-  text: 'Who is this strange little man?',
+  title: 'About me',
   href: './about/',
 });
 
@@ -194,8 +170,7 @@ objects.push({
   mesh: cylinderMesh,
   body: cylinderBody,
 
-  title: 'Map Game',
-  text: 'My geography game.',
+  title: 'MapTap Clone',
   href: './MaptapClone/',
 });
 
@@ -255,15 +230,13 @@ objects.push({
   mesh: heartMesh,
   body: heartBody,
 
-  title: 'Misc.',
-  text: 'Misc.',
+  title: 'Miscellany',
   href: './misc/',
 });
 
 // ============================================================
 // MERIDIAN SITE DISCOVERY — BEGIN (PROPOSED)
 // Ordinary movable object with an optional fictional inspection destination.
-// All existing homepage navigation and professional content remain unchanged.
 const surveyPlateMesh = new THREE.Mesh(
   new THREE.BoxGeometry(0.92, 0.08, 0.7),
   new THREE.MeshStandardMaterial({ color: 0x7c958c, metalness: 0.3, roughness: 0.7 })
@@ -277,7 +250,7 @@ const surveyPlateBody = new CANNON.Body({
 world.addBody(surveyPlateBody);
 objects.push({mesh: surveyPlateMesh, body: surveyPlateBody,
  title: 'Calibration plate',
- text: 'An unlabelled plate retained with the study objects. Surface marking: F04.',
+ note: 'An unlabelled plate retained with the study objects. Surface marking: F04.',
  href: '/meridian/'});
 // MERIDIAN SITE DISCOVERY — END
 
@@ -410,233 +383,163 @@ function rebuildWalls() {
 rebuildWalls();
 
 
-// ============================================================
-// DRAGGING + CLICK DETECTION
-// ============================================================
+// Pointer interaction
 
+const tooltip = document.querySelector('#object-tooltip');
+const tooltipTitle = document.querySelector('#object-tooltip-title');
+const tooltipNote = document.querySelector('#object-tooltip-note');
 const raycaster = new THREE.Raycaster();
-const mouse = new THREE.Vector2();
-
-const dragPlane = new THREE.Plane(
-  new THREE.Vector3(0, 0, 1),
-  0
-);
-
-let selected = null;
-
+const pointer = new THREE.Vector2();
 const pointerStart = new THREE.Vector2();
-
-let wasDragged = false;
-
+const dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+const dragPosition = new THREE.Vector3();
 const dragThreshold = 6;
 
-
-// ============================================================
-// MOUSE PHYSICS BODY
-// ============================================================
-
-const mouseBody = new CANNON.Body({
-  mass: 0,
-  type: CANNON.Body.KINEMATIC,
-});
-
+const mouseBody = new CANNON.Body({ mass: 0, type: CANNON.Body.KINEMATIC });
 world.addBody(mouseBody);
 
 let mouseConstraint = null;
+let selected = null;
+let activePointerId = null;
+let hoverPoint = null;
+let hoveredObject = null;
+let tooltipPoint = null;
 
+function aimRay(clientX, clientY) {
+  const bounds = canvas.getBoundingClientRect();
+  pointer.set(
+    ((clientX - bounds.left) / bounds.width) * 2 - 1,
+    -((clientY - bounds.top) / bounds.height) * 2 + 1
+  );
 
-// ============================================================
-// MOUSE POSITION
-// ============================================================
-
-function updateMouse(event) {
-
-  mouse.x =
-    (event.clientX / window.innerWidth) * 2 - 1;
-
-  mouse.y =
-    -(event.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  return Math.abs(pointer.x) <= 1 && Math.abs(pointer.y) <= 1;
 }
 
+const objectsByMesh = new Map(objects.map(object => [object.mesh, object]));
+const meshes = [...objectsByMesh.keys()];
 
-function getMouseWorldPosition() {
+function objectAt(clientX, clientY) {
+  if (!aimRay(clientX, clientY)) return null;
 
-  raycaster.setFromCamera(mouse, camera);
-
-  const position = new THREE.Vector3();
-
-  raycaster.ray.intersectPlane(
-    dragPlane,
-    position
-  );
-
-  return position;
+  const hits = raycaster.intersectObjects(meshes, true);
+  for (let mesh = hits[0]?.object; mesh; mesh = mesh.parent) {
+    const object = objectsByMesh.get(mesh);
+    if (object) return object;
+  }
+  return null;
 }
 
+function showHover(object, point) {
+  if (object === hoveredObject && point === tooltipPoint) return;
+  tooltipPoint = point;
 
-// ============================================================
-// POINTER DOWN
-// ============================================================
-
-window.addEventListener('pointerdown', event => {
-
-  if (infoBox.contains(event.target)) {
-    return;
+  if (object !== hoveredObject) {
+    hoveredObject = object;
+    tooltip.hidden = !object;
+    canvas.style.cursor = object ? 'pointer' : '';
+    if (object) {
+      tooltipTitle.textContent = object.title;
+      tooltipNote.textContent = object.note ?? '';
+      tooltipNote.hidden = !object.note;
+    }
   }
+  if (!object) return;
 
-  updateMouse(event);
+  const x = Math.max(8, Math.min(point.clientX + 12, innerWidth - tooltip.offsetWidth - 8));
+  const below = point.clientY + 14;
+  const y = below + tooltip.offsetHeight <= innerHeight - 8
+    ? below
+    : Math.max(8, point.clientY - tooltip.offsetHeight - 10);
 
-  raycaster.setFromCamera(mouse, camera);
+  tooltip.style.left = x + 'px';
+  tooltip.style.top = y + 'px';
+}
 
-  const hits = raycaster.intersectObjects(
-    objects.map(object => object.mesh)
-  );
+function clearHover() {
+  hoverPoint = null;
+  showHover(null);
+}
 
-  if (hits.length === 0) {
+function distanceFromStart(event) {
+  return Math.hypot(event.clientX - pointerStart.x, event.clientY - pointerStart.y);
+}
 
-    hideInfo();
+canvas.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0 || activePointerId !== null) return;
 
-    selected = null;
+  selected = objectAt(event.clientX, event.clientY);
+  if (!selected) return;
 
-    return;
-  }
-
-  const clickedMesh = hits[0].object;
-
-  selected = objects.find(
-    object => object.mesh === clickedMesh
-  );
-
-  pointerStart.set(
-    event.clientX,
-    event.clientY
-  );
-
-  wasDragged = false;
-
-  document.body.style.cursor = 'grabbing';
+  activePointerId = event.pointerId;
+  pointerStart.set(event.clientX, event.clientY);
+  clearHover();
+  canvas.setPointerCapture(event.pointerId);
 });
 
-
-// ============================================================
-// POINTER MOVE
-// ============================================================
-
-window.addEventListener('pointermove', event => {
-
-  updateMouse(event);
-
-  if (!selected) {
-
-    raycaster.setFromCamera(mouse, camera);
-
-    const hits = raycaster.intersectObjects(
-      objects.map(object => object.mesh)
-    );
-
-    document.body.style.cursor =
-      hits.length > 0
-        ? 'grab'
-        : 'default';
-
+canvas.addEventListener('pointermove', event => {
+  if (activePointerId === null) {
+    if (event.pointerType !== 'touch') hoverPoint = event;
     return;
   }
+  if (event.pointerId !== activePointerId) return;
+  if (!mouseConstraint && distanceFromStart(event) <= dragThreshold) return;
 
+  aimRay(event.clientX, event.clientY);
+  if (!raycaster.ray.intersectPlane(dragPlane, dragPosition)) return;
 
-  const distanceMoved = Math.hypot(
-    event.clientX - pointerStart.x,
-    event.clientY - pointerStart.y
-  );
-
-
-  // Start dragging only after the cursor has moved enough.
-
-  if (
-    !wasDragged &&
-    distanceMoved > dragThreshold
-  ) {
-
-    wasDragged = true;
-
-    hideInfo();
-
-    const mousePosition =
-      getMouseWorldPosition();
-
-    mouseBody.position.set(
-      mousePosition.x,
-      mousePosition.y,
-      0
+  mouseBody.position.set(dragPosition.x, dragPosition.y, 0);
+  mouseBody.velocity.set(0, 0, 0);
+  if (!mouseConstraint) {
+    mouseConstraint = new CANNON.PointToPointConstraint(
+      selected.body,
+      new CANNON.Vec3(),
+      mouseBody,
+      new CANNON.Vec3()
     );
-
-    mouseConstraint =
-      new CANNON.PointToPointConstraint(
-        selected.body,
-
-        new CANNON.Vec3(0, 0, 0),
-
-        mouseBody,
-
-        new CANNON.Vec3(0, 0, 0)
-      );
-
-    world.addConstraint(
-      mouseConstraint
-    );
-
+    world.addConstraint(mouseConstraint);
     selected.body.wakeUp();
-  }
-
-
-  if (wasDragged) {
-
-    const position =
-      getMouseWorldPosition();
-
-    mouseBody.position.set(
-      position.x,
-      position.y,
-      0
-    );
-
-    mouseBody.velocity.set(0, 0, 0);
+    canvas.style.cursor = 'grabbing';
   }
 });
 
-
-// ============================================================
-// POINTER UP
-// ============================================================
-
-window.addEventListener('pointerup', () => {
-
-  const releasedObject = selected;
+function endSelection(event) {
+  if (event.pointerId !== activePointerId) return;
 
   if (mouseConstraint) {
-
     world.removeConstraint(mouseConstraint);
     mouseConstraint = null;
-
   }
 
-  if (releasedObject && !wasDragged) {
-
-    showInfo(releasedObject);
-
-  }
-
+  activePointerId = null;
   selected = null;
-  wasDragged = false;
+  canvas.style.cursor = '';
+}
 
-  document.body.style.cursor = 'default';
+canvas.addEventListener('pointerup', event => {
+  if (event.pointerId !== activePointerId) return;
+
+  const destination = !mouseConstraint && distanceFromStart(event) <= dragThreshold
+    && objectAt(event.clientX, event.clientY) === selected ? selected.href : null;
+
+  endSelection(event);
+  if (destination) window.location.assign(destination);
 });
 
+canvas.addEventListener('pointercancel', endSelection);
+canvas.addEventListener('lostpointercapture', endSelection);
+canvas.addEventListener('pointerleave', clearHover);
+window.addEventListener('blur', clearHover);
+window.addEventListener('keydown', event => {
+  if (event.key === 'Escape') clearHover();
+});
 
 // ============================================================
 // WINDOW RESIZE
 // ============================================================
 
 window.addEventListener('resize', () => {
+  clearHover();
 
   camera.aspect =
     window.innerWidth /
@@ -686,6 +589,10 @@ function animate() {
     scene,
     camera
   );
+
+  if (hoverPoint) {
+    showHover(objectAt(hoverPoint.clientX, hoverPoint.clientY), hoverPoint);
+  }
 }
 
 animate();
