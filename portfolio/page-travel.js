@@ -1,17 +1,6 @@
 const returnKey = 'portfolio-scene-return';
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
-export function consumeSceneReturn() {
-  try {
-    const saved = JSON.parse(sessionStorage.getItem(returnKey));
-    sessionStorage.removeItem(returnKey);
-    if (!motion.matches && saved && Date.now() - saved.time < 8000) return saved.from;
-  } catch {
-    // The homepage can still open normally when storage is unavailable.
-  }
-  return null;
-}
-
 if (!document.body.classList.contains('home')) {
   let leaving = false;
 

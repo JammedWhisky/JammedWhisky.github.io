@@ -5,6 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Ethan Duarte's portfolio in physics, astronomy, instrumentation, and scientific computing.">
   <title>Ethan Duarte</title>
+  <script>
+    // Set the return state before the browser can paint the introduction.
+    try {
+      const key = 'portfolio-scene-return';
+      const saved = JSON.parse(sessionStorage.getItem(key));
+      sessionStorage.removeItem(key);
+      if (saved && /^\/(about|projects|misc)\//.test(saved.from)
+        && Date.now() - saved.time < 8000
+        && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const root = document.documentElement;
+        root.dataset.sceneReturn = saved.from;
+        setTimeout(() => delete root.dataset.sceneReturn, 2000);
+      }
+    } catch {
+      // Keep the normal homepage visible if storage is unavailable.
+    }
+  </script>
   <link rel="stylesheet" href="/portfolio/portfolio.css">
   <link rel="stylesheet" href="/home.css">
 </head>

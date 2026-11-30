@@ -2,7 +2,6 @@
 
 import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
-import { consumeSceneReturn } from './portfolio/page-travel.js';
 
 
 // ============================================================
@@ -567,7 +566,7 @@ window.addEventListener('resize', () => {
 
 const lookTarget = new THREE.Vector3();
 let travel = null;
-const returnPath = consumeSceneReturn();
+const returnPath = document.documentElement.dataset.sceneReturn;
 const returnObject = returnPath && objects.find(object =>
   returnPath.startsWith(new URL(object.href, location.href).pathname)
 );
@@ -576,7 +575,6 @@ let entryFlight = returnObject ? {
   target: new THREE.Vector3().copy(returnObject.body.position),
   started: null,
 } : null;
-if (entryFlight) document.body.classList.add('is-returning');
 
 function positionFlight(origin, target, amount) {
   lookTarget.copy(target).multiplyScalar(amount * 0.92);
@@ -653,8 +651,16 @@ window.addEventListener('pageshow', event => {
 const clock = new THREE.Clock();
 
 function animate(now) {
+  if (entryFlight && entryFlight.started === null) {
+    if (document.documentElement.dataset.sceneReturn && !motionPreference.matches) {
+      document.body.classList.add('is-returning');
+      entryFlight.started = now;
+    } else {
+      entryFlight = null;
+    }
+    delete document.documentElement.dataset.sceneReturn;
+  }
   if (entryFlight) {
-    entryFlight.started ??= now;
     const progress = motionPreference.matches ? 1 : Math.min(1, Math.max(0, (now - entryFlight.started) / 680));
     const remaining = (1 - progress) ** 3;
     positionFlight(entryFlight.origin, entryFlight.target, remaining);

@@ -10,7 +10,8 @@
 .landing-intro { max-width: 26rem; padding-top: clamp(3.5rem, 18vh, 12rem); transition: opacity 220ms ease; }
 .landing h1 { margin-block: 0.55rem 0.9rem; text-wrap: initial; }
 .landing .deck { max-width: 19rem; color: var(--muted); font-size: 1.12rem; }
-.home.is-returning .landing-intro { opacity: 0; }
+html[data-scene-return] .landing-intro,
+.home.is-returning .landing-intro { opacity: 0; transition: none; }
 .home.is-travelling .landing-intro { opacity: 0; transition: opacity 380ms ease; }
 #object-tooltip {
   position: fixed; z-index: 3; pointer-events: none;
