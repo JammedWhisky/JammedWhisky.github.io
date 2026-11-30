@@ -101,3 +101,6 @@ figcaption { color: #4f534b; font-size: 0.86rem; margin-top: 0.55rem; }
     to { opacity: 0; transform: translateX(var(--travel-x)) scale(var(--travel-scale)); }
   }
 }
+
+.site-header .header-social { display: inline-flex; align-items: center; justify-content: center; min-width: 1.8rem; }
+.header-social img { flex: none; }
